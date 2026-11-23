@@ -1,0 +1,208 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anybody/wdth.css';
+@import '@fontsource-variable/instrument-sans/wght.css';
+
+/*
+ * Theme tokens. Five CSS variables describe a glow: a pale base, a dark ink
+ * and three gradient stops. GlowContext rewrites them when a glow is picked,
+ * so every utility below (bg-paper, text-ink, text-g1, ...) follows the choice.
+ * Secondary colours are mixed from those five, so they never drift.
+ */
+@theme inline {
+  --font-display: 'Anybody Variable', 'Arial Black', sans-serif;
+  --font-text: 'Instrument Sans Variable', system-ui, sans-serif;
+
+  --color-paper: var(--base);
+  --color-ink: var(--ink);
+  --color-muted: color-mix(in srgb, var(--ink) 72%, var(--base));
+  --color-line: color-mix(in srgb, var(--ink) 16%, transparent);
+  --color-card: color-mix(in srgb, var(--base) 45%, white);
+  --color-g1: var(--g1);
+  --color-g2: var(--g2);
+  --color-g3: var(--g3);
+}
+
+/*
+ * `wide:` applies when the hero has room to put captions beside the laptop:
+ * a landscape viewport of at least 56rem. HeroScene uses the same rule
+ * (see isWideStage) so the 3D layout and the HTML layout always agree.
+ */
+@custom-variant wide (@media (min-width: 56rem) and (min-aspect-ratio: 9/8));
+
+/* Registered so the gradient stops themselves can transition when the glow changes. */
+@property --base {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffe9e5;
+}
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #14080e;
+}
+@property --g1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #6a1fd0;
+}
+@property --g2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c4267a;
+}
+@property --g3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e4521b;
+}
+
+:root {
+  transition:
+    --base 0.7s ease,
+    --ink 0.7s ease,
+    --g1 0.7s ease,
+    --g2 0.7s ease,
+    --g3 0.7s ease;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    background: var(--base);
+  }
+
+  body {
+    margin: 0;
+    background: var(--base);
+    color: var(--ink);
+    font-family: var(--font-text);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--g1);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  /* Anybody at its heaviest. Width is the expressive axis, set per use. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: 125%;
+    line-height: 0.92;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .display-wide {
+    font-stretch: 150%;
+  }
+
+  .display-narrow {
+    font-stretch: 85%;
+    letter-spacing: -0.005em;
+  }
+
+  /* The glow's gradient, as a fill and as a text colour. */
+  .grad {
+    background-image: linear-gradient(100deg, var(--g1), var(--g2) 52%, var(--g3));
+  }
+
+  .grad-text {
+    background-image: linear-gradient(100deg, var(--g1), var(--g2) 52%, var(--g3));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* Descenders of the heavy display face get clipped without a little room. */
+    padding-bottom: 0.08em;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.75rem 1.5rem;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    font-weight: 650;
+    font-size: 1rem;
+    line-height: 1.1;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform 0.15s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .button:active {
+    transform: scale(0.97);
+  }
+
+  .button-solid {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--base);
+  }
+
+  .button-solid:hover {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  /* Layer callouts drawn over the 3D scene. */
+  .layer-label {
+    padding-left: 3.25rem;
+    white-space: nowrap;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 1.25;
+    pointer-events: none;
+  }
+
+  .layer-label::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 2.75rem;
+    height: 2px;
+    background: var(--g2);
+  }
+
+  .layer-label strong {
+    display: block;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-stretch: 110%;
+    font-weight: 800;
+    font-size: 1.0625rem;
+  }
+}
